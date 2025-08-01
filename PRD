@@ -1,0 +1,107 @@
+Product Requirements Document (PRD)
+Project: “BigTime Next” – Re-build of www.app.bigtime.net on Next.js + Supabase with new Proposal Section
+Author: Product Team
+Date: 2025-07-18
+Version: 0.9 (Cursor-ready)
+────────────────────────
+Vision & Goals
+• Give BigTime users a faster, more modern web experience by migrating from legacy stack to Next.js (App Router) + Supabase (Postgres + Auth + Storage + Realtime).
+• Add a brand-new “Proposals” module so firms can create, send, track, and e-sign project proposals without leaving BigTime.
+• Maintain 100 % feature parity with current production app (except where explicitly deprecated) and hit ≤ 250 ms median TTI.
+• Ship public beta in 8 weeks; GA in 12 weeks.
+────────────────────────
+2. Success Metrics
+• Core web vitals: LCP ≤ 1.8 s, CLS ≤ 0.1.
+• P95 API latency ≤ 400 ms.
+• Proposal-to-won rate ≥ 25 % within 6 months.
+• 90 % of existing users adopt new build within 30 days of GA.
+────────────────────────
+3. User Roles
+• Admin – can configure org settings, billing, integrations.
+• Manager – creates proposals, approves time & expenses, runs reports.
+• Staff – logs time, expenses, sees assigned tasks.
+• Client – views & e-signs proposals, pays invoices (future).
+────────────────────────
+4. Scope – Must-Have
+4.1 Current parity features
+Dashboard, Time & Expense entry, Project & Task management, Resource scheduling, Invoicing & Payments, Reports, Integrations (QuickBooks, Zapier, Slack).
+4.2 New Proposal Section
+4.2.1 Proposal Builder
+• Drag-and-drop sections: Cover, Scope, Timeline, Cost table, T&C, E-sign block.
+• Reusable templates & line-item library.
+• Markdown + variables ({{client_name}}, {{project_value}}, etc.).
+• Live preview (desktop + mobile).
+4.2.2 Send & Track
+• One-click email with magic link to client portal.
+• Real-time open/click/view tracking.
+• Version control (v1, v2…).
+4.2.3 E-signature
+• Two options: click-to-accept or draw signature.
+• Legally binding audit trail stored in Supabase Storage as PDF.
+4.2.4 Acceptance Workflow
+• On client sign → auto-create project & budget in BigTime.
+• Webhook to Slack/Teams.
+4.3 Admin settings
+• Brand colors, logo, custom domain for client links.
+• Roles & permissions (who can create, edit, send, delete).
+4.4 Multi-tenant
+Row-level security (RLS) enforced via Supabase auth.uid().
+────────────────────────
+5. Non-Functional
+• Security – OWASP Top-10 compliance, SOC-2 roadmap.
+• Hosting – Vercel Edge + Supabase (us-east-1).
+• CI/CD – GitHub Actions → Vercel Preview per PR → staging → prod.
+• Monitoring – Vercel Analytics, Sentry, Supabase pg_stat_statements.
+• Accessibility – WCAG 2.2 AA.
+────────────────────────
+6. Tech Architecture
+6.1 Frontend
+• Next.js 14 (App Router, React Server Components).
+• Styling – Tailwind CSS + shadcn/ui.
+• State – Vercel SWR + Zustand for client; tRPC for type-safe APIs.
+• i18n – next-intl (en/es/de).
+6.2 Backend
+• Supabase
+– Postgres 15 (row-level security).
+– Auth (magic link + Google + SAML SSO).
+– Storage for PDFs, images.
+– Realtime for live notifications.
+• Edge Functions (TypeScript) for heavy jobs (PDF generation, QuickBooks sync).
+6.3 Data Model (abridged)
+users, companies, projects, tasks, time_entries, expenses, invoices, proposals, proposal_versions, proposal_line_items, signatures, audit_logs.
+────────────────────────
+7. Cursor-Specific Instructions
+Cursor will be used as the primary IDE.
+Project root: /apps/bigtime-next
+.env.local keys:
+NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, etc. (see .env.example).
+Extensions pre-installed:
+• Cursor AI, Prisma, Tailwind CSS IntelliSense, Thunder Client.
+Snippets:
+– “rls” → SQL RLS template.
+– “trpc-route” → tRPC route scaffold.
+– “proposal-section” → Proposal builder section component.
+────────────────────────
+8. Milestones & Timeline (12-week)
+W1  Discovery & schema design
+W2  Auth & multi-tenant setup
+W3  Dashboard & time/expense parity
+W4  Project & task parity
+W5  Invoicing parity
+W6  Proposal builder v1 (static)
+W7  Proposal send & track
+W8  E-signature & acceptance workflow
+W9  Polish, QA, perf audit
+W10 Closed beta (20 customers)
+W11 Bug fixes, docs, marketing site
+W12 GA + sunset old app
+────────────────────────
+9. Open Questions
+• Do we migrate historical proposals or start fresh?
+• Do we support in-proposal payment (Stripe Checkout) in v1?
+• Offline mode (PWA) – out of scope for v1?
+────────────────────────
+10. Appendix
+A. Competitive benchmark: PandaDoc, Bonsai, Moxo.
+B. Figma link: https://www.figma.com/…
+C. Sample proposal JSON schema: see /schemas/proposal.json.
